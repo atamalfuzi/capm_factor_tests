@@ -38,7 +38,7 @@ def grs(r, f):
     omega = np.cov(f, rowvar=False, ddof=0).reshape(L, L)
     a2 = alpha @ np.linalg.solve(sigma, alpha)
     F = (T - N - L) / N * a2 / (1 + mean @ np.linalg.solve(omega, mean))
-    return {"F": F, "p": stats.f.sf(F, N, T - N - L), "sharpe_alpha": np.sqrt(a2)}
+    return {"F": F, "p": stats.f.sf(F, N, T - N - L), "sharpe_alpha": np.sqrt(a2), "alpha": alpha}
 
 
 def grs_resampled_p(r, f, draws=DRAWS):
@@ -212,9 +212,8 @@ def spanning_table():
              (["SMB"], ["Mkt-RF", "HML", "RMW", "CMA"]), (["RMW"], ["Mkt-RF", "SMB", "HML", "CMA"]), (["CMA"], ["Mkt-RF", "SMB", "HML", "RMW"])]
     rows = []
     for added, base in tests:
-        alpha = time_series(f[added].to_numpy(), f[base].to_numpy())[0]
         g = grs(f[added], f[base])
-        rows.append({"added": " + ".join(added), "against": ", ".join(base), "alpha_per_month": " / ".join(f"{a:.3f}" for a in alpha), "grs_f": g["F"], "grs_p": g["p"]})
+        rows.append({"added": " + ".join(added), "against": ", ".join(base), "alpha_per_month": " / ".join(f"{a:.3f}" for a in g["alpha"]), "grs_f": g["F"], "grs_p": g["p"]})
     return pd.DataFrame(rows)
 
 
